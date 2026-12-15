@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Tauri / Rust build artifacts
+src-tauri/target/
+src-tauri/gen/android/app/build/
+src-tauri/gen/apple/build/
+
+# Logs & local env
+*.log
+.env
+.env.local
