@@ -71,6 +71,12 @@ impl CompanionHttpExtractor {
     }
 }
 
+impl Default for CompanionHttpExtractor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ExtractorService for CompanionHttpExtractor {
     fn resolve_channel<'a>(
         &'a self,

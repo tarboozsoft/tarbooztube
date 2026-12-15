@@ -155,6 +155,12 @@ impl YtDlpDesktopExtractor {
     }
 }
 
+impl Default for YtDlpDesktopExtractor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ExtractorService for YtDlpDesktopExtractor {
     fn resolve_channel<'a>(
         &'a self,
@@ -294,25 +300,21 @@ impl ExtractorService for YtDlpDesktopExtractor {
                 }
                 if filter != "channels" {
                     if let Some(vid) = parse_video_summary(entry, None) {
-                        if filter == "all" {
-                            if !vid.channel_id.is_empty()
-                                && !channels
-                                    .iter()
-                                    .any(|c: &ChannelInfo| c.channel_id == vid.channel_id)
-                            {
-                                channels.push(ChannelInfo {
-                                    channel_id: vid.channel_id.clone(),
-                                    name: vid.channel_name.clone(),
-                                    handle: None,
-                                    url: format!(
-                                        "https://www.youtube.com/channel/{}",
-                                        vid.channel_id
-                                    ),
-                                    avatar_url: None,
-                                    subscriber_text: None,
-                                    description: None,
-                                });
-                            }
+                        if filter == "all"
+                            && !vid.channel_id.is_empty()
+                            && !channels
+                                .iter()
+                                .any(|c: &ChannelInfo| c.channel_id == vid.channel_id)
+                        {
+                            channels.push(ChannelInfo {
+                                channel_id: vid.channel_id.clone(),
+                                name: vid.channel_name.clone(),
+                                handle: None,
+                                url: format!("https://www.youtube.com/channel/{}", vid.channel_id),
+                                avatar_url: None,
+                                subscriber_text: None,
+                                description: None,
+                            });
                         }
                         videos.push(vid);
                     }

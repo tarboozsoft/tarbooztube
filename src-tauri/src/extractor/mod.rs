@@ -307,7 +307,7 @@ impl ExtractorRouter {
         let backend = self.backend_for(settings)?;
         let mut res = backend.search(query, filter, limit, settings).await?;
         res.from_cache = false;
-        let ttl = settings.cache_ttl_minutes.min(15).max(1) * 60;
+        let ttl = settings.cache_ttl_minutes.clamp(1, 15) * 60;
         self.cache.set(&key, &res, ttl).await;
         Ok(res)
     }
@@ -327,7 +327,7 @@ impl ExtractorRouter {
         let backend = self.backend_for(settings)?;
         let detail = backend.fetch_video(video_id, settings).await?;
         // Stream URLs expire faster than channel metadata; cap at 10 minutes
-        let ttl = (settings.cache_ttl_minutes.min(10).max(1)) * 60;
+        let ttl = settings.cache_ttl_minutes.clamp(1, 10) * 60;
         self.cache.set(&key, &detail, ttl).await;
         Ok(detail)
     }

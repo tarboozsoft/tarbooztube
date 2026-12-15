@@ -94,6 +94,12 @@ impl MobileExtractor {
     }
 }
 
+impl Default for MobileExtractor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ExtractorService for MobileExtractor {
     fn resolve_channel<'a>(
         &'a self,
