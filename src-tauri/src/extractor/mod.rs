@@ -266,7 +266,11 @@ impl ExtractorRouter {
         force_refresh: bool,
         settings: &AppSettings,
     ) -> Result<ChannelFeedResult, ExtractorError> {
-        let key = format!("channel_feed:{}:{}", channel_input.trim().to_lowercase(), limit);
+        let key = format!(
+            "channel_feed:{}:{}",
+            channel_input.trim().to_lowercase(),
+            limit
+        );
         if !force_refresh {
             if let Some(mut cached) = self.cache.get::<ChannelFeedResult>(&key).await {
                 cached.from_cache = true;
@@ -274,7 +278,9 @@ impl ExtractorRouter {
             }
         }
         let backend = self.backend_for(settings)?;
-        let mut res = backend.fetch_channel_videos(channel_input, limit, settings).await?;
+        let mut res = backend
+            .fetch_channel_videos(channel_input, limit, settings)
+            .await?;
         res.from_cache = false;
         let ttl = settings.cache_ttl_minutes.max(1) * 60;
         self.cache.set(&key, &res, ttl).await;
@@ -288,7 +294,12 @@ impl ExtractorRouter {
         limit: usize,
         settings: &AppSettings,
     ) -> Result<SearchResult, ExtractorError> {
-        let key = format!("search:{}:{}:{}", filter, query.trim().to_lowercase(), limit);
+        let key = format!(
+            "search:{}:{}:{}",
+            filter,
+            query.trim().to_lowercase(),
+            limit
+        );
         if let Some(mut cached) = self.cache.get::<SearchResult>(&key).await {
             cached.from_cache = true;
             return Ok(cached);
@@ -321,7 +332,10 @@ impl ExtractorRouter {
         Ok(detail)
     }
 
-    pub async fn check_health(&self, settings: &AppSettings) -> Result<ExtractorHealth, ExtractorError> {
+    pub async fn check_health(
+        &self,
+        settings: &AppSettings,
+    ) -> Result<ExtractorHealth, ExtractorError> {
         match settings.extractor_mode {
             ExtractorMode::Sample => Ok(ExtractorHealth {
                 platform: current_platform().to_string(),
@@ -340,7 +354,10 @@ impl ExtractorRouter {
         }
     }
 
-    pub async fn update_yt_dlp(&self, settings: &AppSettings) -> Result<UpdateResult, ExtractorError> {
+    pub async fn update_yt_dlp(
+        &self,
+        settings: &AppSettings,
+    ) -> Result<UpdateResult, ExtractorError> {
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             self.desktop.update_yt_dlp(settings).await

@@ -150,11 +150,7 @@ pub async fn record_history(
 
 #[tauri::command]
 pub async fn clear_history(state: State<'_, AppState>) -> Result<(), String> {
-    state
-        .store
-        .clear_history()
-        .await
-        .map_err(|e| e.to_string())
+    state.store.clear_history().await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]

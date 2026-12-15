@@ -44,7 +44,10 @@ impl CompanionHttpExtractor {
             ExtractorError::new(
                 ExtractorErrorCode::NetworkError,
                 format!("Companion request failed: {e}"),
-                Some("Verify your Companion server is running and reachable from this device.".into()),
+                Some(
+                    "Verify your Companion server is running and reachable from this device."
+                        .into(),
+                ),
             )
         })?;
 

@@ -206,14 +206,20 @@ impl LocalStore {
         self.data.read().await.settings.clone()
     }
 
-    pub async fn update_settings(&self, settings: AppSettings) -> Result<AppSettings, StorageError> {
+    pub async fn update_settings(
+        &self,
+        settings: AppSettings,
+    ) -> Result<AppSettings, StorageError> {
         let mut guard = self.data.write().await;
         guard.settings = settings.clone();
         self.persist(&guard).await?;
         Ok(settings)
     }
 
-    pub async fn subscribe(&self, sub: ChannelSubscription) -> Result<Vec<ChannelSubscription>, StorageError> {
+    pub async fn subscribe(
+        &self,
+        sub: ChannelSubscription,
+    ) -> Result<Vec<ChannelSubscription>, StorageError> {
         if sub.channel_id.trim().is_empty() {
             return Err(StorageError::InvalidInput("channelId is required".into()));
         }
@@ -232,7 +238,10 @@ impl LocalStore {
         Ok(out)
     }
 
-    pub async fn unsubscribe(&self, channel_id: &str) -> Result<Vec<ChannelSubscription>, StorageError> {
+    pub async fn unsubscribe(
+        &self,
+        channel_id: &str,
+    ) -> Result<Vec<ChannelSubscription>, StorageError> {
         let mut guard = self.data.write().await;
         guard.subscriptions.retain(|s| s.channel_id != channel_id);
         let out = guard.subscriptions.clone();
@@ -245,7 +254,11 @@ impl LocalStore {
             return Err(StorageError::InvalidInput("videoId is required".into()));
         }
         let mut guard = self.data.write().await;
-        if !guard.saved_videos.iter().any(|v| v.video_id == video.video_id) {
+        if !guard
+            .saved_videos
+            .iter()
+            .any(|v| v.video_id == video.video_id)
+        {
             guard.saved_videos.insert(0, video);
         }
         let out = guard.saved_videos.clone();
@@ -267,7 +280,9 @@ impl LocalStore {
     pub async fn create_playlist(&self, name: String) -> Result<LocalPlaylist, StorageError> {
         let trimmed = name.trim();
         if trimmed.is_empty() {
-            return Err(StorageError::InvalidInput("Playlist name cannot be empty".into()));
+            return Err(StorageError::InvalidInput(
+                "Playlist name cannot be empty".into(),
+            ));
         }
         let now = now_millis();
         let playlist = LocalPlaylist {
@@ -284,7 +299,10 @@ impl LocalStore {
         Ok(playlist)
     }
 
-    pub async fn delete_playlist(&self, playlist_id: &str) -> Result<Vec<LocalPlaylist>, StorageError> {
+    pub async fn delete_playlist(
+        &self,
+        playlist_id: &str,
+    ) -> Result<Vec<LocalPlaylist>, StorageError> {
         let mut guard = self.data.write().await;
         let is_system = guard
             .playlists
@@ -293,7 +311,9 @@ impl LocalStore {
             .map(|p| p.is_system)
             .unwrap_or(false);
         if is_system {
-            return Err(StorageError::InvalidInput("Cannot delete system playlist".into()));
+            return Err(StorageError::InvalidInput(
+                "Cannot delete system playlist".into(),
+            ));
         }
         guard.playlists.retain(|p| p.id != playlist_id);
         let out = guard.playlists.clone();
@@ -307,7 +327,11 @@ impl LocalStore {
         video: SavedVideo,
     ) -> Result<LocalStoreData, StorageError> {
         let mut guard = self.data.write().await;
-        if !guard.saved_videos.iter().any(|v| v.video_id == video.video_id) {
+        if !guard
+            .saved_videos
+            .iter()
+            .any(|v| v.video_id == video.video_id)
+        {
             guard.saved_videos.insert(0, video.clone());
         }
         let pl = guard
@@ -342,7 +366,10 @@ impl LocalStore {
         Ok(out)
     }
 
-    pub async fn record_history(&self, entry: HistoryEntry) -> Result<Vec<HistoryEntry>, StorageError> {
+    pub async fn record_history(
+        &self,
+        entry: HistoryEntry,
+    ) -> Result<Vec<HistoryEntry>, StorageError> {
         let mut guard = self.data.write().await;
         if !guard.settings.history_enabled {
             return Ok(guard.history.clone());

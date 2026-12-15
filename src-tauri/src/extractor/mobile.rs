@@ -109,7 +109,8 @@ impl ExtractorService for MobileExtractor {
         limit: usize,
         _settings: &'a AppSettings,
     ) -> BoxFuture<'a, Result<ChannelFeedResult, ExtractorError>> {
-        self.native_adapter.fetch_channel_videos(channel_input, limit)
+        self.native_adapter
+            .fetch_channel_videos(channel_input, limit)
     }
 
     fn search<'a>(

@@ -59,7 +59,10 @@ impl YtDlpDesktopExtractor {
                 ExtractorError::new(
                     ExtractorErrorCode::Timeout,
                     format!("yt-dlp timed out after {timeout_secs}s."),
-                    Some("Check your network connection or increase timeout / use cached feed.".into()),
+                    Some(
+                        "Check your network connection or increase timeout / use cached feed."
+                            .into(),
+                    ),
                 )
             })?
             .map_err(|e| {
@@ -98,7 +101,10 @@ impl YtDlpDesktopExtractor {
         Ok(stdout)
     }
 
-    pub async fn update_yt_dlp(&self, settings: &AppSettings) -> Result<UpdateResult, ExtractorError> {
+    pub async fn update_yt_dlp(
+        &self,
+        settings: &AppSettings,
+    ) -> Result<UpdateResult, ExtractorError> {
         let bin = Self::resolve_binary(settings);
         let handle = tokio::task::spawn_blocking(move || {
             let mut cmd = Command::new(&bin);
@@ -298,7 +304,10 @@ impl ExtractorService for YtDlpDesktopExtractor {
                                     channel_id: vid.channel_id.clone(),
                                     name: vid.channel_name.clone(),
                                     handle: None,
-                                    url: format!("https://www.youtube.com/channel/{}", vid.channel_id),
+                                    url: format!(
+                                        "https://www.youtube.com/channel/{}",
+                                        vid.channel_id
+                                    ),
                                     avatar_url: None,
                                     subscriber_text: None,
                                     description: None,
@@ -433,8 +442,14 @@ fn classify_yt_dlp_stderr(stderr: &str) -> ExtractorError {
     {
         return ExtractorError::new(
             ExtractorErrorCode::OutdatedExtractor,
-            format!("YouTube extraction failed (yt-dlp may be outdated): {}", stderr.trim()),
-            Some("Click 'Update yt-dlp' in Settings or upgrade yt-dlp via your package manager.".into()),
+            format!(
+                "YouTube extraction failed (yt-dlp may be outdated): {}",
+                stderr.trim()
+            ),
+            Some(
+                "Click 'Update yt-dlp' in Settings or upgrade yt-dlp via your package manager."
+                    .into(),
+            ),
         );
     }
     if lower.contains("timed out")
@@ -466,7 +481,10 @@ pub fn normalize_channel_url(input: &str) -> String {
     if trimmed.starts_with("UC") && trimmed.len() >= 18 {
         return format!("https://www.youtube.com/channel/{trimmed}");
     }
-    format!("https://www.youtube.com/@{}", trimmed.trim_start_matches('@'))
+    format!(
+        "https://www.youtube.com/@{}",
+        trimmed.trim_start_matches('@')
+    )
 }
 
 fn parse_channel_info(json: &Value, fallback_url: &str) -> ChannelInfo {
@@ -528,7 +546,10 @@ fn parse_channel_info(json: &Value, fallback_url: &str) -> ChannelInfo {
     }
 }
 
-fn parse_video_summary(entry: &Value, fallback_channel: Option<&ChannelInfo>) -> Option<VideoSummary> {
+fn parse_video_summary(
+    entry: &Value,
+    fallback_channel: Option<&ChannelInfo>,
+) -> Option<VideoSummary> {
     let video_id = entry.get("id").and_then(|v| v.as_str())?.to_string();
     let title = entry
         .get("title")
@@ -566,7 +587,9 @@ fn parse_video_summary(entry: &Value, fallback_channel: Option<&ChannelInfo>) ->
         })
         .unwrap_or_else(|| format!("https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"));
 
-    let duration_seconds = entry.get("duration").and_then(|v| v.as_u64().or_else(|| v.as_f64().map(|f| f as u64)));
+    let duration_seconds = entry
+        .get("duration")
+        .and_then(|v| v.as_u64().or_else(|| v.as_f64().map(|f| f as u64)));
     let view_count = entry.get("view_count").and_then(|v| v.as_u64());
     let published_at = entry
         .get("upload_date")
@@ -642,7 +665,11 @@ fn parse_video_detail(json: &Value) -> VideoDetail {
             let Some(url) = f.get("url").and_then(|v| v.as_str()) else {
                 continue;
             };
-            let ext = f.get("ext").and_then(|v| v.as_str()).unwrap_or("mp4").to_string();
+            let ext = f
+                .get("ext")
+                .and_then(|v| v.as_str())
+                .unwrap_or("mp4")
+                .to_string();
             let vcodec = f.get("vcodec").and_then(|v| v.as_str()).unwrap_or("none");
             let acodec = f.get("acodec").and_then(|v| v.as_str()).unwrap_or("none");
             let has_video = vcodec != "none";
